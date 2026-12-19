@@ -336,6 +336,8 @@
     else if(e.key === 'Escape') press('clear');
   });
 
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   /* ---------- to-top button: only in the closing ---------- */
   var toTop = document.getElementById('toTop');
   var closing = document.querySelector('.closing');
