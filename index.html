@@ -257,7 +257,7 @@
   <section class="letter">
     <div class="inner">
       <div class="letter-card">
-        <div class="letter-body" id="letterBody" data-text="Hey Vaathu,&#10;&#10;Un birthday inniku nu naan maranthula. Adhaan indha chinna vishayam pannaen.&#10;&#10;Nee ippo Dubai la, naan inga. Namma pesalanaalum, un birthday enaku theriyum.&#10;&#10;Namma eppovume sanda poduvom. Nee dhaan solluva, Tom and Jerry madri nu. Aana sanda mudinja odane, eppovume thirumba onna sernthuduvom. Adhu dhaan namma.&#10;&#10;Un peru Vaathu nu sonna, nee duck madri nadandhu pora nu. Slow ah, thalladhu. Naan un kooda nadakka kathukiten, un pace ku. Adhu enakku pudichirundhuchu.&#10;&#10;Nee en best friend ah irundha. Adhu enakku eppo maaraadhu, nee enga irundhalum.&#10;&#10;Happy birthday Vaathu. Nee nalla irukanum, adhu pothum.&#10;&#10;&mdash; Bharath"></div>
+        <div class="letter-body" id="letterBody" data-text="Vaathu,&#10;&#10;Un birthday inniku nu naan marakala. Adhaan indha chinna vishayam pannen.&#10;&#10;Nee Dubai la, naan inga. Namma pesalanaalum, un birthday enakku theriyum. Eppovume.&#10;&#10;Namma eppovume sanda poduvom. Nee dhaan sonna, Tom and Jerry madri nu. Aana sanda mudinja odane, thirumba onna sernthuduvom. Adhu dhaan namma.&#10;&#10;Nee duck madri nadappanu sonna. Slow ah, thalladhu. Naan un kooda nadakka pazhagitten. Ippo un pace ku naan varen.&#10;&#10;Nee en best friend. Adhu eppo maaraadhu. Nee enga irundhalum, naan inga dhaan irukken.&#10;&#10;Happy birthday Vaathu. Nee santhoshama iru. Adhu dhaan enakku venum.&#10;&#10;- Bharath"></div>
       </div>
     </div>
   </section>
@@ -268,9 +268,9 @@
       <h2>Paatungal</h2>
       <p class="sub">Songs for you</p>
       <div class="track-grid" id="trackGrid">
-        <iframe title="Count on Me - Bruno Mars" src="https://open.spotify.com/embed/track/7l1qvxWjxcKpB9PCtBuTbU?utm_source=generator&amp;theme=0" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
-        <iframe title="See You Again - Wiz Khalifa, Charlie Puth" src="https://open.spotify.com/embed/track/2JzZzZUQj3Qff7wapcbKjc?utm_source=generator&amp;theme=0" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
-        <iframe title="I'll Be There for You - The Rembrandts" src="https://open.spotify.com/embed/track/15tHagkk8z306XkyOHqiip?utm_source=generator&amp;theme=0" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+        <iframe title="Mustafa Mustafa - A.R. Rahman, Vaali" src="https://open.spotify.com/embed/track/3VVCqalaOTl1HyOK1GJg0z?utm_source=generator&amp;theme=0" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+        <iframe title="En Frienda Pola Yaru Machan - Krish, Suchith Suresan" src="https://open.spotify.com/embed/track/5rIjBUYv4uBwq9Kjzs42DE?utm_source=generator&amp;theme=0" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+        <iframe title="Nanba Nanba - Hiphop Tamizha, Sanjith Hegde" src="https://open.spotify.com/embed/track/20FhWIZ5O2F8HFyIGRgZ1W?utm_source=generator&amp;theme=0" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
       </div></div>
         </div>
       </div>
@@ -350,7 +350,7 @@
   }
 
   /* ---------- typewriter letter ---------- */
-  var typed = false;
+  var typed = false, typing = null;
   function startLetter(){
     if(typed) return;
     var body = document.getElementById('letterBody');
@@ -362,21 +362,38 @@
           typed = true; io.disconnect(); typeOut(body, full);
         }
       });
-    }, {threshold:0.35});
+    }, {threshold:0.15});
     io.observe(body);
+    var skipper = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(typing && e.boundingClientRect.bottom < 0){ typing(); }
+      });
+    }, {threshold:0});
+    skipper.observe(body);
   }
   function typeOut(el, text){
     el.textContent = '';
     var caret = document.createElement('span');
     caret.className = 'caret';
     el.appendChild(caret);
-    var i = 0;
+    var i = 0, timer = null, done = false;
+    typing = function finish(){
+      if(done) return;
+      done = true; clearTimeout(timer);
+      el.textContent = text;
+      typing = null;
+    };
     (function step(){
-      if(i >= text.length){ setTimeout(function(){ caret.remove(); }, 1400); return; }
+      if(done) return;
+      if(i >= text.length){
+        done = true; typing = null;
+        setTimeout(function(){ caret.remove(); }, 1400);
+        return;
+      }
       var ch = text.charAt(i++);
       caret.insertAdjacentText('beforebegin', ch);
-      var delay = ch === '\n' ? 220 : (ch === '.' || ch === ',') ? 130 : 17 + Math.random()*24;
-      setTimeout(step, delay);
+      var delay = ch === '\n' ? 120 : (ch === '.' || ch === ',') ? 85 : 11 + Math.random()*15;
+      timer = setTimeout(step, delay);
     })();
   }
 
