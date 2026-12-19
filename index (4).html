@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#6d0f1b">
+<title>A Little Something For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Caveat:wght@400;500;600&family=Dancing+Script:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23b5304a' d='M12 21s-7.5-4.7-9.5-9A5.3 5.3 0 0 1 12 6.5 5.3 5.3 0 0 1 21.5 12c-2 4.3-9.5 9-9.5 9z'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --cream:#fdf4ec;
+    --paper:#fffdf9;
+    --wine:#6d0f1b;
+    --wine-deep:#4d0812;
+    --wine-soft:#8c1526;
+    --rose:#b5304a;
+    --rose-soft:#d9a0aa;
+    --ink:#3a2b28;
+    --muted:#8a6f68;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Poppins",system-ui,sans-serif;
+    background:var(--wine);
+    color:#fff;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body.locked{overflow:hidden;height:100dvh}
+
+  /* ---------- LOCK SCREEN ---------- */
+  #lock{
+    position:fixed;inset:0;z-index:50;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:var(--cream);color:var(--ink);
+    padding:max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+    transition:opacity .7s ease, visibility .7s ease;
+  }
+  #lock.gone{opacity:0;visibility:hidden}
+  .lock-inner{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,4.5vh,30px);width:100%;max-width:340px}
+  .heart{width:clamp(46px,12vw,62px);height:auto;filter:drop-shadow(0 6px 12px rgba(181,48,74,.25))}
+  .heart svg{display:block;width:100%;height:auto}
+  .dots{display:flex;gap:clamp(9px,3vw,14px)}
+  .dot{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--rose);transition:background .15s ease, transform .15s ease}
+  .dot.on{background:var(--rose)}
+  .dots.shake{animation:shake .42s ease}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-7px)}
+    40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)}
+    80%{transform:translateX(3px)}
+  }
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,3.2vw,16px);width:100%}
+  .key{
+    appearance:none;border:0;cursor:pointer;
+    aspect-ratio:1/1;border-radius:50%;
+    background:var(--paper);color:var(--ink);
+    font-family:"Poppins",sans-serif;font-size:clamp(18px,5vw,21px);font-weight:400;
+    box-shadow:0 2px 10px rgba(109,15,27,.10), 0 0 0 .5px rgba(109,15,27,.05) inset;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .12s ease, background .12s ease, box-shadow .12s ease;
+    touch-action:manipulation;
+  }
+  .key:active{transform:scale(.93);background:#f7e7dc}
+  .key.util{background:#f6ded9;color:var(--rose)}
+  .key.util svg{width:22px;height:22px}
+  .lock-hint{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);min-height:14px;text-align:center}
+
+  /* ---------- SITE ---------- */
+  #site{opacity:0;transition:opacity .9s ease .15s}
+  #site.show{opacity:1}
+  section{position:relative;width:100%}
+  .inner{position:relative;z-index:3;max-width:1180px;margin:0 auto;padding:0 22px}
+
+  /* HERO */
+  .hero{
+    min-height:100dvh;background:var(--wine);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%, rgba(109,15,27,0) 30%, rgba(77,8,18,.55) 100%);
+  }
+  .polaroids{position:absolute;inset:0;z-index:1}
+  .polaroid{
+    position:absolute;
+    width:var(--w,26vw);max-width:210px;min-width:96px;
+    left:var(--x);top:var(--y);
+    transform:rotate(var(--r)) translateY(calc(var(--p,0) * 1px));
+    background:#fffbf5;padding:7px 7px 22px;
+    border-radius:2px;border:1px solid rgba(109,15,27,.10);
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+    will-change:transform;
+  }
+  .polaroid .ph{
+    position:relative;width:100%;aspect-ratio:1/1;
+    background:linear-gradient(158deg,#f7ebdd,#f1e0cf);
+    border:1px solid rgba(109,15,27,.07);
+    box-shadow:inset 0 1px 2px rgba(109,15,27,.05);
+    overflow:hidden;
+  }
+  .polaroid .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .polaroid .cap{
+    position:absolute;left:0;right:0;bottom:4px;text-align:center;
+    font-family:"Caveat",cursive;font-size:12px;color:#b9a49a;
+  }
+  .hero-line{
+    position:relative;z-index:4;text-align:center;padding:0 26px;
+    text-wrap:balance;
+    font-family:"Dancing Script",cursive;font-weight:600;
+    font-size:clamp(34px,10.5vw,86px);line-height:1.15;
+    text-shadow:0 6px 30px rgba(0,0,0,.45);
+  }
+  .scroll-cue{
+    position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));
+    z-index:4;text-align:center;
+    font-size:10.5px;letter-spacing:.42em;text-transform:uppercase;color:rgba(255,255,255,.62);
+  }
+
+  /* LETTER */
+  .letter{padding:clamp(56px,12vh,110px) 0}
+  .letter-card{
+    position:relative;
+    max-width:760px;margin:0 auto;
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:18px;
+    background:rgba(255,255,255,.03);
+    padding:clamp(26px,7vw,54px);
+    backdrop-filter:blur(2px);
+  }
+  .letter-card h2{
+    font-family:"Playfair Display",serif;font-style:italic;font-weight:500;
+    font-size:clamp(22px,5.6vw,30px);margin:0 0 clamp(18px,4vw,28px);
+    text-align:center;
+  }
+  .letter-body{
+    font-family:"Caveat",cursive;font-size:clamp(20px,5.4vw,28px);line-height:1.62;
+    white-space:pre-wrap;min-height:5.5em;
+  }
+  .caret{display:inline-block;width:2px;height:1em;background:rgba(255,255,255,.8);vertical-align:-.12em;margin-left:2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .tag{
+    position:absolute;top:12px;right:14px;
+    font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.22);
+    border-radius:999px;padding:3px 9px;
+  }
+
+  /* SONGS */
+  .songs{padding:clamp(48px,10vh,90px) 0}
+  .songs h2{
+    font-family:"Dancing Script",cursive;font-weight:600;text-align:center;
+    font-size:clamp(34px,9vw,62px);margin:0;
+  }
+  .songs .sub{
+    text-align:center;font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;
+    color:rgba(255,255,255,.55);margin:8px 0 clamp(26px,6vw,44px);
+  }
+  .track-grid{display:grid;grid-template-columns:1fr;gap:14px}
+  .track-grid iframe{width:100%;height:152px;border:0;border-radius:12px;display:block;background:rgba(0,0,0,.3)}
+  .track{
+    display:flex;align-items:center;gap:14px;
+    background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.10);
+    border-radius:14px;padding:12px;
+  }
+  .track .art{
+    width:58px;height:58px;flex:0 0 58px;border-radius:8px;
+    background:linear-gradient(145deg,#3a2226,#241316);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .track .art svg{width:22px;height:22px;opacity:.45}
+  .track .meta{min-width:0}
+  .track .name{font-size:14.5px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .track .note{font-size:11.5px;color:rgba(255,255,255,.45);margin-top:3px}
+
+  /* CLOSING */
+  .closing{
+    min-height:88dvh;display:flex;align-items:center;justify-content:center;
+    background-color:var(--wine-deep);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23ffffff' fill-opacity='0.055'%3E%3Cpath d='M30 34c-4-4-10-1-10 4 0 4 5 7 10 11 5-4 10-7 10-11 0-5-6-8-10-4z'/%3E%3Cpath d='M84 76c-3-3-8-1-8 3 0 3 4 6 8 9 4-3 8-6 8-9 0-4-5-6-8-3z'/%3E%3Cpath d='M92 22c-2.5-2.5-6.5-.6-6.5 2.5 0 2.5 3.2 4.8 6.5 7 3.3-2.2 6.5-4.5 6.5-7 0-3.1-4-5-6.5-2.5z'/%3E%3C/g%3E%3C/svg%3E");
+    padding:80px 22px;
+  }
+  .closing-line{
+    font-family:"Dancing Script",cursive;font-weight:600;text-align:center;
+    font-size:clamp(32px,9.5vw,74px);line-height:1.2;
+    text-shadow:0 6px 26px rgba(0,0,0,.35);
+  }
+  .to-top{
+    position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:20;
+    display:inline-flex;align-items:center;gap:7px;
+    background:var(--paper);color:var(--ink);text-decoration:none;
+    border-radius:999px;padding:9px 15px;font-size:12.5px;font-weight:500;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+    opacity:0;pointer-events:none;transition:opacity .35s ease;
+  }
+  .to-top.on{opacity:1;pointer-events:auto}
+
+  @media (min-width:700px){
+    .track-grid{grid-template-columns:repeat(3,1fr)}
+    .letter-body{min-height:6em}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .polaroid{transform:rotate(var(--r))}
+  }
+</style>
+</head>
+<body class="locked">
+
+<!-- ============ LOCK ============ -->
+<div id="lock">
+  <div class="lock-inner">
+    <div class="heart" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path fill="#b5304a" d="M12 21s-7.5-4.7-9.5-9A5.3 5.3 0 0 1 12 6.5 5.3 5.3 0 0 1 21.5 12c-2 4.3-9.5 9-9.5 9z"/></svg>
+    </div>
+    <div class="dots" id="dots" role="status" aria-live="polite" aria-label="passcode entry progress">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+    <div class="keypad" id="keypad">
+      <button class="key" data-k="1">1</button>
+      <button class="key" data-k="2">2</button>
+      <button class="key" data-k="3">3</button>
+      <button class="key" data-k="4">4</button>
+      <button class="key" data-k="5">5</button>
+      <button class="key" data-k="6">6</button>
+      <button class="key" data-k="7">7</button>
+      <button class="key" data-k="8">8</button>
+      <button class="key" data-k="9">9</button>
+      <button class="key util" data-k="clear" aria-label="Clear">C</button>
+      <button class="key" data-k="0">0</button>
+      <button class="key util" data-k="back" aria-label="Backspace">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6H9l-6 6 6 6h11a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/><path d="M17 9.5 12.5 14M12.5 9.5 17 14"/></svg>
+      </button>
+    </div>
+    <div class="lock-hint" id="hint">Six digits</div>
+  </div>
+</div>
+
+<!-- ============ SITE ============ -->
+<div id="site">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-line">Happy birthday, Vaathu</div>
+    <div class="scroll-cue">Scroll</div>
+  </section>
+
+  <!-- LETTER -->
+  <section class="letter">
+    <div class="inner">
+      <div class="letter-card">
+        <div class="letter-body" id="letterBody" data-text="Hey Vaathu,&#10;&#10;Un birthday inniku nu naan maranthula. Adhaan indha chinna vishayam pannaen.&#10;&#10;Nee ippo Dubai la, naan inga. Namma pesalanaalum, un birthday enaku theriyum.&#10;&#10;Namma eppovume sanda poduvom. Nee dhaan solluva, Tom and Jerry madri nu. Aana sanda mudinja odane, eppovume thirumba onna sernthuduvom. Adhu dhaan namma.&#10;&#10;Un peru Vaathu nu sonna, nee duck madri nadandhu pora nu. Slow ah, thalladhu. Naan un kooda nadakka kathukiten, un pace ku. Adhu enakku pudichirundhuchu.&#10;&#10;Nee en best friend ah irundha. Adhu enakku eppo maaraadhu, nee enga irundhalum.&#10;&#10;Happy birthday Vaathu. Nee nalla irukanum, adhu pothum.&#10;&#10;&mdash; Bharath"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SONGS -->
+  <section class="songs">
+    <div class="inner">
+      <h2>Paatungal</h2>
+      <p class="sub">Songs for you</p>
+      <div class="track-grid" id="trackGrid">
+        <iframe title="Count on Me - Bruno Mars" src="https://open.spotify.com/embed/track/7l1qvxWjxcKpB9PCtBuTbU?utm_source=generator&amp;theme=0" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+        <iframe title="See You Again - Wiz Khalifa, Charlie Puth" src="https://open.spotify.com/embed/track/2JzZzZUQj3Qff7wapcbKjc?utm_source=generator&amp;theme=0" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+        <iframe title="I'll Be There for You - The Rembrandts" src="https://open.spotify.com/embed/track/15tHagkk8z306XkyOHqiip?utm_source=generator&amp;theme=0" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+      </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING -->
+  <section class="closing">
+    <div class="closing-line">Nee nalla irukanum</div>
+  </section>
+
+  <a class="to-top" id="toTop" href="#top">↑ Mela po</a>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var CODE = "120326";
+  var lock = document.getElementById('lock');
+  var site = document.getElementById('site');
+  var dots = Array.prototype.slice.call(document.querySelectorAll('#dots .dot'));
+  var dotsWrap = document.getElementById('dots');
+  var hint = document.getElementById('hint');
+  var buf = "";
+
+  function paint(){
+    dots.forEach(function(d,i){ d.classList.toggle('on', i < buf.length); });
+  }
+  function unlock(){
+    lock.classList.add('gone');
+    document.body.classList.remove('locked');
+    site.classList.add('show');
+    try{ sessionStorage.setItem('unlocked','1'); }catch(e){}
+    window.scrollTo(0,0);
+    startLetter();
+  }
+  function wrong(){
+    dotsWrap.classList.add('shake');
+    hint.textContent = "Try again";
+    setTimeout(function(){
+      dotsWrap.classList.remove('shake');
+      buf = ""; paint();
+      hint.textContent = "Six digits";
+    }, 520);
+  }
+  function press(k){
+    if(k === 'clear'){ buf = ""; paint(); return; }
+    if(k === 'back'){ buf = buf.slice(0,-1); paint(); return; }
+    if(buf.length >= 6) return;
+    buf += k; paint();
+    if(buf.length === 6){
+      setTimeout(function(){ buf === CODE ? unlock() : wrong(); }, 180);
+    }
+  }
+  document.getElementById('keypad').addEventListener('click', function(e){
+    var b = e.target.closest('.key');
+    if(b) press(b.dataset.k);
+  });
+  document.addEventListener('keydown', function(e){
+    if(lock.classList.contains('gone')) return;
+    if(/^[0-9]$/.test(e.key)) press(e.key);
+    else if(e.key === 'Backspace') press('back');
+    else if(e.key === 'Escape') press('clear');
+  });
+
+  /* ---------- to-top button: only in the closing ---------- */
+  var toTop = document.getElementById('toTop');
+  var closing = document.querySelector('.closing');
+  if('IntersectionObserver' in window && closing){
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){ toTop.classList.toggle('on', e.isIntersecting); });
+    }, {threshold:0.35}).observe(closing);
+  } else {
+    toTop.classList.add('on');
+  }
+
+  /* ---------- typewriter letter ---------- */
+  var typed = false;
+  function startLetter(){
+    if(typed) return;
+    var body = document.getElementById('letterBody');
+    var full = body.dataset.text || '';
+    if(reduce){ body.textContent = full; typed = true; return; }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting && !typed){
+          typed = true; io.disconnect(); typeOut(body, full);
+        }
+      });
+    }, {threshold:0.35});
+    io.observe(body);
+  }
+  function typeOut(el, text){
+    el.textContent = '';
+    var caret = document.createElement('span');
+    caret.className = 'caret';
+    el.appendChild(caret);
+    var i = 0;
+    (function step(){
+      if(i >= text.length){ setTimeout(function(){ caret.remove(); }, 1400); return; }
+      var ch = text.charAt(i++);
+      caret.insertAdjacentText('beforebegin', ch);
+      var delay = ch === '\n' ? 220 : (ch === '.' || ch === ',') ? 130 : 17 + Math.random()*24;
+      setTimeout(step, delay);
+    })();
+  }
+
+  /* ---------- restore unlocked state in this session ---------- */
+  try{
+    if(sessionStorage.getItem('unlocked') === '1'){
+      lock.classList.add('gone');
+      document.body.classList.remove('locked');
+      site.classList.add('show');
+      startLetter();
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
